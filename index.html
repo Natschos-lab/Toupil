@@ -975,11 +975,11 @@
         </div>
 
         <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
-            <label style="font-weight: bold; font-size: 18px;">Chrono par vote : <span id="timer-display"
+            <label style="font-weight: bold; font-size: 18px;">Chrono pour le mot : <span id="timer-display"
                     style="color: var(--primary); font-size: 22px;">OFF</span></label>
             <input type="range" id="timer-slider" min="0" max="4" value="0" step="1"
                 oninput="updateTimerDisplay(this.value)" style="margin: 15px 0 5px 0;">
-            <p style="font-size: 12px; color: var(--text-muted); margin:0;">OFF — 5s — 10s — 20s — 30s</p>
+            <p style="font-size: 12px; color: var(--text-muted); margin:0;">OFF — 15s — 30s — 1min — 2min</p>
         </div>
 
         <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
@@ -1000,6 +1000,8 @@
             <p style="font-size: 12px; color: var(--text-muted); margin:0;">1 manche = chaque joueur fait deviner un mot
             </p>
         </div>
+
+
 
         <button class="btn-start" onclick="goToSetup()">Suivant (Choix des profils) ⟶</button>
     </div>
@@ -1082,6 +1084,16 @@
 
         <p id="giver-target-label">Ta cible à faire deviner est :</p>
         <div class="target-box"><span id="giver-target"></span>%</div>
+
+        <div class="timer-wrap" id="timer-wrap-giver">
+            <svg class="timer-svg" width="80" height="80" viewBox="0 0 80 80">
+                <circle class="timer-track" cx="40" cy="40" r="34" fill="none" stroke-width="6" />
+                <circle class="timer-bar" id="timer-bar-giver" cx="40" cy="40" r="34" fill="none" stroke-width="6"
+                    stroke-dasharray="213.6" stroke-dashoffset="0" />
+            </svg>
+            <div class="timer-text" id="timer-text-giver">30</div>
+        </div>
+
         <div class="giver-hint-texts">
             <p style="font-size: 18px; color: var(--accent);"><strong>Dis un mot à voix haute</strong> qui correspond à
                 ce pourcentage.</p>
@@ -1106,14 +1118,6 @@
         <div class="theme-box" id="guesser-theme"></div>
         <p style="margin-bottom: 5px;">Place le curseur selon le mot !</p>
 
-        <div class="timer-wrap" id="timer-wrap">
-            <svg class="timer-svg" width="80" height="80" viewBox="0 0 80 80">
-                <circle class="timer-track" cx="40" cy="40" r="34" fill="none" stroke-width="6" />
-                <circle class="timer-bar" id="timer-bar" cx="40" cy="40" r="34" fill="none" stroke-width="6"
-                    stroke-dasharray="213.6" stroke-dashoffset="0" />
-            </svg>
-            <div class="timer-text" id="timer-text">30</div>
-        </div>
 
         <div class="slider-container">
             <div class="slider-track-bg"></div>
@@ -1328,6 +1332,12 @@
                 homeBtn.style.display = 'flex';
             }
 
+            // Libérer le Wake Lock et stopper le chrono si on revient sur des écrans hors-jeu
+            if (['screen-home', 'screen-settings', 'screen-manage-players', 'screen-setup'].includes(id)) {
+                releaseWakeLock();
+                stopTimer();
+            }
+
             // Hook spécifiques lors de l'ouverture d'un écran
             if (id === 'screen-manage-players') {
                 updateManagePlayerList();
@@ -1339,6 +1349,7 @@
         function goHome() {
             if (confirm("Voulez-vous vraiment retourner à l'accueil ? La partie en cours sera perdue.")) {
                 showScreen('screen-home');
+                releaseWakeLock();
             }
         }
 
@@ -1583,6 +1594,7 @@
             });
 
             prepareRound();
+            requestWakeLock();
         }
 
         function getRoundText() {
@@ -1624,9 +1636,11 @@
 
         function revealGiverTarget() {
             showScreen('screen-giver');
+            startTimer(); // Démarrer le chrono pour le donneur
         }
 
         function startGuessing() {
+            stopTimer();
             nextGuesser();
         }
 
@@ -1650,7 +1664,6 @@
             document.getElementById('guess-slider').value = 50;
             updateSliderValue(50);
             showScreen('screen-guess');
-            startTimer(); // Démarrer le chrono si actif
         }
 
         function updateSliderValue(val) {
@@ -1962,7 +1975,9 @@
         let soundEnabled = true;
         let eliminatedPlayers = new Set();
         let leaderName = '';
-        const TIMER_VALUES = [0, 5, 10, 20, 30];
+        let wakeLock = null;
+        let wakeLockEnabled = true;
+        const TIMER_VALUES = [0, 15, 30, 60, 120];
         const CIRCLE_CIRCUM = 2 * Math.PI * 34; // ≈ 213.6
 
         // =============================================
@@ -1987,7 +2002,13 @@
 
         function updateTimerDisplay(val) {
             timerDuration = TIMER_VALUES[parseInt(val)];
-            document.getElementById('timer-display').textContent = timerDuration === 0 ? 'OFF' : timerDuration + 's';
+            if (timerDuration === 0) {
+                document.getElementById('timer-display').textContent = 'OFF';
+            } else if (timerDuration >= 60) {
+                document.getElementById('timer-display').textContent = (timerDuration / 60) + 'min';
+            } else {
+                document.getElementById('timer-display').textContent = timerDuration + 's';
+            }
         }
 
         // =============================================
@@ -2068,9 +2089,9 @@
             if (timerDuration === 0) return;
             stopTimer();
             timerRemaining = timerDuration;
-            const bar = document.getElementById('timer-bar');
-            const text = document.getElementById('timer-text');
-            const wrap = document.getElementById('timer-wrap');
+            const bar = document.getElementById('timer-bar-giver');
+            const text = document.getElementById('timer-text-giver');
+            const wrap = document.getElementById('timer-wrap-giver');
             wrap.classList.add('active');
             bar.style.stroke = 'var(--secondary)';
 
@@ -2087,13 +2108,13 @@
                 timerRemaining--;
                 if (timerRemaining <= 3 && timerRemaining > 0) playSound('tick');
                 update();
-                if (timerRemaining <= 0) { stopTimer(); submitGuess(); }
+                if (timerRemaining <= 0) { stopTimer(); startGuessing(); }
             }, 1000);
         }
 
         function stopTimer() {
             if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-            document.getElementById('timer-wrap').classList.remove('active');
+            document.getElementById('timer-wrap-giver').classList.remove('active');
         }
 
         // =============================================
@@ -2156,6 +2177,40 @@
                 el.textContent = player.name.charAt(0).toUpperCase();
             }
         }
+
+        // =============================================
+        // === WAKE LOCK (Garder l'écran allumé) ===
+        // =============================================
+
+
+        async function requestWakeLock() {
+            if (!wakeLockEnabled || !('wakeLock' in navigator)) return;
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                console.log('Wake Lock is active');
+            } catch (err) {
+                console.error(`${err.name}, ${err.message}`);
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock !== null) {
+                wakeLock.release();
+                wakeLock = null;
+            }
+        }
+
+        // Ré-activer le Wake Lock si l'onglet redevient visible pendant une partie
+        document.addEventListener('visibilitychange', async () => {
+            const activeScreen = document.querySelector('.screen.active');
+            const isGameScreen = activeScreen && !['screen-home', 'screen-settings', 'screen-manage-players', 'screen-setup'].includes(activeScreen.id);
+
+            if (wakeLockEnabled && document.visibilityState === 'visible' && isGameScreen) {
+                await requestWakeLock();
+            }
+        });
+
+
 
     </script>
 </body>
