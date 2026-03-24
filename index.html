@@ -1445,6 +1445,9 @@
             initHostInternal: function() {
                 this.isMP = true;
                 this.mode = 'host';
+                // Détruire l'ancienne connexion si on recrée une salle
+                if(this.peer) { try { this.peer.destroy(); } catch(e) {} }
+                this.connections = [];
                 this.roomId = Math.floor(1000 + Math.random() * 9000).toString();
                 this.peer = new Peer('toupil-' + this.roomId);
                 this.updateStatus('CRÉATION...', 'connecting');
@@ -1467,6 +1470,15 @@
                         this.syncLobby();
                     });
                 });
+            },
+
+            kickPlayer: function(peerName) {
+                const conn = this.connections.find(c => c.peerName === peerName);
+                if(conn) {
+                    try { conn.send({ type: 'kicked' }); conn.close(); } catch(e) {}
+                    this.connections = this.connections.filter(c => c.peerName !== peerName);
+                    this.syncLobby();
+                }
             },
 
             initClientInternal: function() {
@@ -1503,6 +1515,11 @@
                         break;
                     case 'sync_lobby':
                         this.renderLobby(data.players);
+                        break;
+                    case 'kicked':
+                        alert('Vous avez été expulsé de la salle par l\'hôte.');
+                        if(this.peer) this.peer.destroy();
+                        location.reload();
                         break;
                     case 'start_settings':
                         if(this.mode === 'client') {
@@ -1549,8 +1566,7 @@
                             btn.style.opacity = '1';
                             btn.innerHTML = `Valider <span id="guesser-name-btn">${this.me.name}</span>`;
                             document.getElementById('guesser-name').innerText = activePlayers[giverIndex].name + " a dit son mot !";
-                            document.getElementById('guess-slider').value = 50;
-                            updateSliderValue(50);
+                            // NE PAS réinitialiser le slider ici : le joueur a pu l'anticiper
                             showScreen('screen-guess');
                         }
                         break;
@@ -1577,15 +1593,18 @@
                 if(!container || !count) return;
                 container.innerHTML = '';
                 count.innerText = list.length;
+                const isHost = this.mode === 'host';
                 list.forEach(p => {
                     const div = document.createElement('div');
                     div.className = 'player-pill-mp' + (p.isHost ? ' host' : '');
+                    div.style.cssText = 'display:flex; align-items:center; width:100%; box-sizing:border-box;';
                     
-                    const avatar = makeAvatarEl(p, 'player-avatar', 'width: 32px; height: 32px; font-size: 14px; margin-right: 12px;');
+                    const avatar = makeAvatarEl(p, 'player-avatar', 'width: 32px; height: 32px; font-size: 14px; margin-right: 12px; flex-shrink:0;');
                     div.appendChild(avatar);
                     
                     const nameSpan = document.createElement('span');
                     nameSpan.innerText = p.name;
+                    nameSpan.style.flexGrow = '1';
                     div.appendChild(nameSpan);
                     
                     if(p.isHost) {
@@ -1593,10 +1612,18 @@
                         badge.className = 'host-badge-mp';
                         badge.innerText = 'HÔTE';
                         div.appendChild(badge);
+                    } else if(isHost) {
+                        // Bouton expulser (croix rouge) — visible uniquement pour l'hôte
+                        const kickBtn = document.createElement('button');
+                        kickBtn.innerHTML = '✕';
+                        kickBtn.title = 'Expulser ' + p.name;
+                        kickBtn.style.cssText = 'background:transparent;background-image:none;border:none;color:#f43f5e;font-size:18px;font-weight:900;cursor:pointer;padding:4px 8px;margin:0;width:auto;box-shadow:none;margin-top:0;line-height:1;';
+                        kickBtn.addEventListener('click', (e) => { e.stopPropagation(); MP.kickPlayer(p.name); });
+                        div.appendChild(kickBtn);
                     }
                     container.appendChild(div);
                 });
-                if(this.mode === 'host') {
+                if(isHost) {
                     const btn = document.getElementById('btn-start-mp');
                     if(list.length < 2) btn.classList.add('disabled'); else btn.classList.remove('disabled');
                     document.getElementById('lobby-actions-host').classList.remove('d-none');
