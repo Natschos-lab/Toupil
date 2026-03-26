@@ -138,7 +138,9 @@
             border-color: var(--primary);
         }
 
-        .d-none { display: none !important; }
+        .d-none {
+            display: none !important;
+        }
 
         .theme-toggle {
             position: absolute;
@@ -953,6 +955,7 @@
             margin: 20px 0;
             text-shadow: 0 4px 15px var(--accent-glow);
         }
+
         .connection-status {
             font-size: 13px;
             padding: 6px 16px;
@@ -961,9 +964,24 @@
             display: inline-block;
             font-weight: 700;
         }
-        .status-online { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid #10b981; }
-        .status-offline { background: rgba(244, 63, 94, 0.2); color: #f43f5e; border: 1px solid #f43f5e; }
-        .status-connecting { background: rgba(59, 130, 246, 0.2); color: #3b82f6; border: 1px solid #3b82f6; }
+
+        .status-online {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .status-offline {
+            background: rgba(244, 63, 94, 0.2);
+            color: #f43f5e;
+            border: 1px solid #f43f5e;
+        }
+
+        .status-connecting {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid #3b82f6;
+        }
 
         .player-pill-mp {
             background: var(--input-bg);
@@ -976,8 +994,62 @@
             margin-bottom: 10px;
             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        .player-pill-mp.host { border-color: var(--secondary); box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
-        .host-badge-mp { font-size: 10px; background: var(--secondary); color: white; padding: 2px 8px; border-radius: 20px; font-weight: 900; }
+
+        .player-pill-mp.host {
+            border-color: var(--secondary);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .host-badge-mp {
+            font-size: 10px;
+            background: var(--secondary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 900;
+        }
+
+        /* === VOTER STATUS LIST === */
+        .voter-status-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0 0 0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .voter-status-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .voter-status-item.voted {
+            border-color: var(--secondary);
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .voter-status-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .btn-force-vote {
+            background-image: linear-gradient(to right, #f59e0b, #d97706) !important;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3) !important;
+            font-size: 14px !important;
+            padding: 12px 18px !important;
+            border-radius: 12px !important;
+            margin-top: 15px !important;
+        }
     </style>
 </head>
 
@@ -995,7 +1067,8 @@
 
         <button class="btn-start" onclick="showScreen('screen-settings')">Nouvelle Partie</button>
         <button class="btn-secondary" onclick="showScreen('screen-manage-players')">⭐ Profils & Joueurs</button>
-        <button class="btn-secondary" onclick="showScreen('screen-mp-choice')" style="border-color: var(--accent); color: var(--accent); margin-top: 15px;">🌐 Jouer en ligne</button>
+        <button class="btn-secondary" onclick="showScreen('screen-mp-choice')"
+            style="border-color: var(--accent); color: var(--accent); margin-top: 15px;">🌐 Jouer en ligne</button>
     </div>
 
     <!-- ----- SETTINGS SCREEN ----- -->
@@ -1021,7 +1094,8 @@
             <p style="font-size: 12px; color: var(--text-muted); margin:0;">OFF — 15s — 30s — 1min — 2min</p>
         </div>
 
-        <div id="settings-player-count-wrap" style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+        <div id="settings-player-count-wrap"
+            style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
             <label style="font-weight: bold; font-size: 18px;">Combien de joueurs ? <span
                     id="target-player-count-display"
                     style="color: var(--accent); font-size: 22px; display:block; margin-top:5px;">3</span></label>
@@ -1048,42 +1122,52 @@
     <div id="screen-mp-profile" class="screen">
         <h2>Ton Profil</h2>
         <p>On veut te voir ! Prends une photo et choisis ton blaze.</p>
-        
-        <div class="player-input-container" style="flex-direction: column; align-items: center; gap: 20px; margin-top: 20px; background: none; border: none;">
-            <div class="avatar-upload" style="width: 140px; height: 140px; border: 3px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow);">
+
+        <div class="player-input-container"
+            style="flex-direction: column; align-items: center; gap: 20px; margin-top: 20px; background: none; border: none;">
+            <div class="avatar-upload"
+                style="width: 140px; height: 140px; border: 3px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow);">
                 <label for="mp-player-img" class="avatar-label" style="font-size: 50px;">
-                   <div id="mp-avatar-preview-el" style="width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;">👤</div>
+                    <div id="mp-avatar-preview-el"
+                        style="width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;">
+                        👤</div>
                 </label>
-                <input type="file" id="mp-player-img" accept="image/*" capture="user" onchange="MP.previewAvatar(event)">
+                <input type="file" id="mp-player-img" accept="image/*" capture="user"
+                    onchange="MP.previewAvatar(event)">
             </div>
-            <input type="text" id="mp-player-name" placeholder="Ton pseudo" style="text-align: center; font-size: 22px; padding: 15px; width: 100%; max-width: 300px; border-radius: 15px; background: rgba(0,0,0,0.3); color: white; border: 1px solid var(--card-border);">
+            <input type="text" id="mp-player-name" placeholder="Ton pseudo"
+                style="text-align: center; font-size: 22px; padding: 15px; width: 100%; max-width: 300px; border-radius: 15px; background: rgba(0,0,0,0.3); color: white; border: 1px solid var(--card-border);">
         </div>
 
         <button class="btn-start" style="margin-top: 30px;" onclick="MP.saveProfileAndContinue()">C'est bon ! ⟶</button>
-        <button class="btn-secondary" onclick="showScreen('screen-mp-choice')" style="margin-top: 10px;">Annuler</button>
+        <button class="btn-secondary" onclick="showScreen('screen-mp-choice')"
+            style="margin-top: 10px;">Annuler</button>
     </div>
 
     <!-- ----- ONLINE ROOM CHOICE SCREEN ----- -->
     <div id="screen-mp-choice" class="screen">
         <h2>🌐 Mode en Ligne</h2>
         <p>Jouez avec vos amis à distance. Un téléphone par personne !</p>
-        
+
         <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 15px;">
             <button class="btn-start" onclick="MP.initHost()">Créer une salle</button>
-            <button class="btn-secondary" style="border-color: var(--accent); color: var(--accent);" onclick="showScreen('screen-mp-join')">Rejoindre une salle</button>
+            <button class="btn-secondary" style="border-color: var(--accent); color: var(--accent);"
+                onclick="showScreen('screen-mp-join')">Rejoindre une salle</button>
         </div>
-        
+
         <button class="btn-secondary" onclick="showScreen('screen-home')" style="margin-top: 25px;">⟵ Retour</button>
     </div>
 
     <div id="screen-mp-join" class="screen">
         <h2>Rejoindre</h2>
         <p>Entrez le code à 4 chiffres fourni par l'hôte.</p>
-        
-        <input type="text" id="inputRoomCode" placeholder="0000" maxlength="4" style="text-align: center; font-size: 32px; letter-spacing: 10px; font-weight: 900; margin: 20px 0;">
-        
+
+        <input type="text" id="inputRoomCode" placeholder="0000" maxlength="4"
+            style="text-align: center; font-size: 32px; letter-spacing: 10px; font-weight: 900; margin: 20px 0;">
+
         <button class="btn-start" onclick="MP.initClient()">Rejoindre la salle</button>
-        <button class="btn-secondary" onclick="showScreen('screen-mp-choice')" style="margin-top: 10px;">Annuler</button>
+        <button class="btn-secondary" onclick="showScreen('screen-mp-choice')"
+            style="margin-top: 10px;">Annuler</button>
     </div>
 
     <div id="screen-mp-lobby" class="screen">
@@ -1094,12 +1178,13 @@
         <div id="lobby-host-elements" class="d-none">
             <p style="margin-bottom: 5px;">Code de la salle :</p>
             <div id="displayRoomCode" class="room-code-display">----</div>
-            
+
             <div style="margin: 20px 0; text-align: left;">
-                <p style="font-weight: bold; font-size: 14px; text-transform: uppercase;">Joueurs connectés (<span id="lobby-count">0</span>) :</p>
+                <p style="font-weight: bold; font-size: 14px; text-transform: uppercase;">Joueurs connectés (<span
+                        id="lobby-count">0</span>) :</p>
                 <div id="lobby-players-list"></div>
             </div>
-            
+
             <div id="lobby-actions-host" class="d-none">
                 <button class="btn-start" id="btn-start-mp" onclick="MP.startSettings()">Suivant (Paramètres) ⟶</button>
             </div>
@@ -1111,14 +1196,18 @@
             <p>Attente du début de la partie... L'hôte configure la salle.</p>
             <p style="font-size: 13px; color: var(--text-muted); margin-top: 30px;">Prépare ton meilleur mot !</p>
         </div>
-        
-        <button class="btn-secondary" onclick="MP.disconnect()" style="margin-top: 25px; color: var(--primary); border-color: var(--primary);">Quitter la salle</button>
+
+        <button class="btn-secondary" onclick="MP.disconnect()"
+            style="margin-top: 25px; color: var(--primary); border-color: var(--primary);">Quitter la salle</button>
     </div>
 
     <div id="screen-mp-wait-round" class="screen">
         <div style="font-size: 60px; margin: 30px 0;">⌛</div>
         <h2 id="mp-wait-overlay-msg">Action enregistrée !</h2>
         <p>Attente des autres joueurs...</p>
+        <ul id="voter-status-list" class="voter-status-list" style="display:none;"></ul>
+        <button id="btn-force-vote" class="btn-force-vote" style="display:none;" onclick="MP.forceVoteForAbsent()">⚡
+            Forcer les votes manquants (50%)</button>
     </div>
 
     <!-- ----- MANAGE PLAYERS SCREEN ----- -->
@@ -1188,7 +1277,8 @@
         <h2 id="giver-instruction-text">Passez le téléphone à :</h2>
         <h1 id="giver-ready-name" style="color: var(--accent); font-size: 35px; margin: 20px 0;"></h1>
         <div class="theme-box" id="giver-ready-theme"></div>
-        <p class="tap-to-reveal" id="tap-to-reveal-giver">Appuie ici quand tu es prêt(e) et que personne ne regarde !</p>
+        <p class="tap-to-reveal" id="tap-to-reveal-giver">Appuie ici quand tu es prêt(e) et que personne ne regarde !
+        </p>
     </div>
 
     <!-- ----- GIVER SCREEN ----- -->
@@ -1240,7 +1330,8 @@
         </div>
         <div id="slider-value">50%</div>
 
-        <button id="btn-submit-guess" onclick="submitGuess()">Valider le vote de <span id="guesser-name-btn"></span></button>
+        <button id="btn-submit-guess" onclick="submitGuess()">Valider le vote de <span
+                id="guesser-name-btn"></span></button>
     </div>
 
     <!-- ----- RESULTS SCREEN (END OF TURN) ----- -->
@@ -1363,6 +1454,46 @@
             "Jeux de société classiques - Jeux vidéo next-gen",
             "Complot absurde - Théorie scientifique",
             "Égoïste - Altruiste",
+            "Plat horrible - Orgasme culinaire",
+            "Rumeur de village - Scandale mondial",
+            "Vélo à roulettes - Fusée SpaceX",
+            "Cabane en bois - Gratte-ciel en verre",
+            "Poisson rouge - Grand requin blanc",
+            "Fourmi - Dinosaure",
+            "Vieux tacot - Formule 1",
+            "Petit ruisseau - Fleuve Amazone",
+            "Glaçon - Lave volcanique",
+            "Vrin d'herbe - Forêt équatoriale",
+            "Dessin d'enfant - Chef-d'œuvre du Louvre",
+            "Chanson d'anniversaire - Symphonie de Beethoven",
+            "Court-métrage - Épopée de 4 heures",
+            "Apprenti - Maître absolu",
+            "Inconnu - Icône planétaire",
+            "Seconde - Éternité",
+            "Millimètre - Année-lumière",
+            "Centime - Fortune colossale",
+            "Pile électrique - Centrale atomique",
+            "Jouet en plastique - Bijou précieux",
+            "Cabane de jardin - Palais royal",
+            "Sentier pédestre - Autoroute à 10 voies",
+            "Barque - Porte-avions",
+            "Gobelet - Piscine olympique",
+            "Post-it - Encyclopédie",
+            "Sifflement - Tonnerre",
+            "Bouton de chemise - Roue de tracteur",
+            "Petite fête - Carnaval de Rio",
+            "Sieste - Il est mort ?",
+            "Goutte d'eau - Tsunami",
+            "Étincelle - Incendie de forêt",
+            "Plume de pigeon - Enclume en acier",
+            "Lanterne - Soleil",
+            "Plante verte - Forêt équatoriale",
+            "Slip troué - Costume de James Bond",
+            "Sandale avec chaussettes - Soulier de verre",
+            "Canif rouillé - Excalibur",
+            "Feuille de papier - Blindage de char",
+            "Appartement étudiant - Villa de star",
+            "Galet de plage - Lingot d'or",
         ];
 
         // Charger tous les profils depuis le cache
@@ -1396,20 +1527,20 @@
             isMP: false,
             rolePending: null, // 'host' | 'client'
 
-            updateStatus: function(status, type) {
+            updateStatus: function (status, type) {
                 const badge = document.getElementById('mp-status-badge');
-                if(!badge) return;
+                if (!badge) return;
                 badge.innerText = status;
                 badge.className = 'connection-status ' + (type === 'online' ? 'status-online' : (type === 'connecting' ? 'status-connecting' : 'status-offline'));
             },
 
             // --- PROFILE MANAGEMENT ---
-            startProfileSetup: function(role) {
+            startProfileSetup: function (role) {
                 this.rolePending = role;
                 const savedName = localStorage.getItem('toupil_last_name') || "";
                 const savedImg = localStorage.getItem('toupil_last_img') || null;
                 document.getElementById('mp-player-name').value = savedName;
-                if(savedImg) {
+                if (savedImg) {
                     document.getElementById('mp-avatar-preview-el').style.backgroundImage = `url(${savedImg})`;
                     document.getElementById('mp-avatar-preview-el').innerText = "";
                     this.me.image = savedImg;
@@ -1417,7 +1548,7 @@
                 showScreen('screen-mp-profile');
             },
 
-            previewAvatar: function(event) {
+            previewAvatar: function (event) {
                 const file = event.target.files[0];
                 if (!file) return;
                 compressImage(file, (base64) => {
@@ -1428,62 +1559,87 @@
                 });
             },
 
-            saveProfileAndContinue: function() {
+            saveProfileAndContinue: function () {
                 const name = document.getElementById('mp-player-name').value.trim();
-                if(!name) return alert("Choisis un petit nom !");
+                if (!name) return alert("Choisis un petit nom !");
                 this.me.name = name;
                 localStorage.setItem('toupil_last_name', name);
-                
-                if(this.rolePending === 'host') this.initHostInternal();
+
+                if (this.rolePending === 'host') this.initHostInternal();
                 else this.initClientInternal();
             },
 
             // --- CONNECTIONS ---
-            initHost: function() { this.startProfileSetup('host'); },
-            initClient: function() { this.startProfileSetup('client'); },
+            initHost: function () { this.startProfileSetup('host'); },
+            initClient: function () { this.startProfileSetup('client'); },
 
-            initHostInternal: function() {
+            initHostInternal: function () {
                 this.isMP = true;
                 this.mode = 'host';
                 // Détruire l'ancienne connexion si on recrée une salle
-                if(this.peer) { try { this.peer.destroy(); } catch(e) {} }
+                if (this.peer) { try { this.peer.destroy(); } catch (e) { } }
                 this.connections = [];
                 this.roomId = Math.floor(1000 + Math.random() * 9000).toString();
                 this.peer = new Peer('toupil-' + this.roomId);
                 this.updateStatus('CRÉATION...', 'connecting');
-                
+
                 this.peer.on('open', () => {
-                   this.updateStatus('HÔTE : ' + this.roomId, 'online');
-                   document.getElementById('displayRoomCode').innerText = this.roomId;
-                   document.getElementById('lobby-host-elements').classList.remove('d-none');
-                   document.getElementById('lobby-client-elements').classList.add('d-none');
-                   document.getElementById('lobby-actions-host').classList.remove('d-none');
-                   showScreen('screen-mp-lobby');
-                   this.syncLobby();
+                    this.updateStatus('HÔTE : ' + this.roomId, 'online');
+                    document.getElementById('displayRoomCode').innerText = this.roomId;
+                    document.getElementById('lobby-host-elements').classList.remove('d-none');
+                    document.getElementById('lobby-client-elements').classList.add('d-none');
+                    document.getElementById('lobby-actions-host').classList.remove('d-none');
+                    showScreen('screen-mp-lobby');
+                    this.syncLobby();
                 });
 
                 this.peer.on('connection', (conn) => {
                     this.connections.push(conn);
                     conn.on('data', (data) => this.handleData(data, conn));
+                    conn.on('open', () => {
+                        // Démarre le timeout : si pas de 'join' reçu en 8s, considérer la connexion comme fantôme
+                        conn._joinTimeout = setTimeout(() => {
+                            if (!conn.peerName) {
+                                console.warn('[MP HOST] Connexion fantôme détectée, fermeture automatique.');
+                                try { conn.close(); } catch (e) { }
+                                this.connections = this.connections.filter(c => c !== conn);
+                                this.syncLobby();
+                            }
+                        }, 8000);
+                    });
                     conn.on('close', () => {
+                        if (conn._joinTimeout) clearTimeout(conn._joinTimeout);
                         this.connections = this.connections.filter(c => c !== conn);
                         this.syncLobby();
                     });
                 });
+
+                // Nettoyage périodique du lobby (toutes les 5s) : retire les lignes sans nom
+                this._lobbyCleanInterval = setInterval(() => {
+                    const before = this.connections.length;
+                    this.connections = this.connections.filter(c => {
+                        if (!c.peerName && c.open === false) {
+                            try { c.close(); } catch (e) { }
+                            return false;
+                        }
+                        return true;
+                    });
+                    if (this.connections.length !== before) this.syncLobby();
+                }, 5000);
             },
 
-            kickPlayer: function(peerName) {
+            kickPlayer: function (peerName) {
                 const conn = this.connections.find(c => c.peerName === peerName);
-                if(conn) {
-                    try { conn.send({ type: 'kicked' }); conn.close(); } catch(e) {}
+                if (conn) {
+                    try { conn.send({ type: 'kicked' }); conn.close(); } catch (e) { }
                     this.connections = this.connections.filter(c => c.peerName !== peerName);
                     this.syncLobby();
                 }
             },
 
-            initClientInternal: function() {
+            initClientInternal: function () {
                 const code = document.getElementById('inputRoomCode').value.trim();
-                if(code.length !== 4) return alert("Entrez le code à 4 chiffres d'abord !");
+                if (code.length !== 4) return alert("Entrez le code à 4 chiffres d'abord !");
                 this.isMP = true;
                 this.mode = 'client';
                 this.roomId = code;
@@ -1506,11 +1662,12 @@
                 });
             },
 
-            handleData: function(data, conn) {
-                switch(data.type) {
+            handleData: function (data, conn) {
+                switch (data.type) {
                     case 'join':
                         conn.peerName = data.name;
                         conn.peerImage = data.image;
+                        if (conn._joinTimeout) { clearTimeout(conn._joinTimeout); conn._joinTimeout = null; }
                         this.syncLobby();
                         break;
                     case 'sync_lobby':
@@ -1518,16 +1675,16 @@
                         break;
                     case 'kicked':
                         alert('Vous avez été expulsé de la salle par l\'hôte.');
-                        if(this.peer) this.peer.destroy();
+                        if (this.peer) this.peer.destroy();
                         location.reload();
                         break;
                     case 'start_settings':
-                        if(this.mode === 'client') {
-                             document.getElementById('lobby-client-elements').innerHTML = `
+                        if (this.mode === 'client') {
+                            document.getElementById('lobby-client-elements').innerHTML = `
                                 <h2 style="color: var(--accent);">🛠️ Configuration...</h2>
                                 <p>L'hôte règle la partie.</p>
                              `;
-                             showScreen('screen-mp-lobby');
+                            showScreen('screen-mp-lobby');
                         }
                         break;
                     case 'sync_game_state':
@@ -1548,19 +1705,25 @@
                     case 'prepare_round':
                         currentGameTheme = data.theme;
                         currentTarget = data.target;
+                        currentGuesses = {};
                         giverIndex = data.giverIndex;
                         currentRound = data.currentRound;
                         activePlayers = data.activePlayers;
                         totalRounds = data.totalRounds;
                         timerDuration = data.timerDuration;
-                        console.log('[MP CLIENT] prepare_round recu. giverIndex='+giverIndex+' giver='+activePlayers[giverIndex].name+' me='+this.me.name);
+                        console.log('[MP CLIENT] prepare_round recu. giverIndex=' + giverIndex + ' giver=' + activePlayers[giverIndex].name + ' me=' + this.me.name);
                         this.handleRoundStart();
                         break;
                     case 'start_guessing':
                         // L'hôte rebroadcaste si c'est un client qui envoie
-                        if(this.mode === 'host') this.broadcast({ type: 'start_guessing' });
+                        if (this.mode === 'host') {
+                            this.broadcast({ type: 'start_guessing' });
+                            this.broadcastVoteStatus();
+                        }
                         // Seuls les votants (non-donneur) passent à l'écran de vote
-                        if(this.me.name !== activePlayers[giverIndex].name) {
+                        if (this.me.name !== activePlayers[giverIndex].name) {
+                            // Annuler le failsafe timeout s'il était en cours
+                            if (this._voteUnlockTimeout) { clearTimeout(this._voteUnlockTimeout); this._voteUnlockTimeout = null; }
                             const btn = document.getElementById('btn-submit-guess');
                             btn.disabled = false;
                             btn.style.opacity = '1';
@@ -1571,7 +1734,11 @@
                         }
                         break;
                     case 'guess':
-                        if(this.mode === 'host') this.registerGuess(data.from, data.val);
+                        if (this.mode === 'host') this.registerGuess(data.from, data.val);
+                        break;
+                    case 'vote_status_update':
+                        // Les clients reçoivent la liste à jour des votes
+                        this.renderVoterStatus(data.voters);
                         break;
                     case 'show_results':
                         currentGuesses = data.guesses;
@@ -1580,17 +1747,17 @@
                 }
             },
 
-            syncLobby: function() {
+            syncLobby: function () {
                 const players = [{ name: this.me.name, image: this.me.image, isHost: true }];
                 this.connections.forEach(c => players.push({ name: c.peerName || '...', image: c.peerImage, isHost: false }));
                 this.renderLobby(players);
-                if(this.mode === 'host') this.broadcast({ type: 'sync_lobby', players });
+                if (this.mode === 'host') this.broadcast({ type: 'sync_lobby', players });
             },
 
-            renderLobby: function(list) {
+            renderLobby: function (list) {
                 const container = document.getElementById('lobby-players-list');
                 const count = document.getElementById('lobby-count');
-                if(!container || !count) return;
+                if (!container || !count) return;
                 container.innerHTML = '';
                 count.innerText = list.length;
                 const isHost = this.mode === 'host';
@@ -1598,21 +1765,21 @@
                     const div = document.createElement('div');
                     div.className = 'player-pill-mp' + (p.isHost ? ' host' : '');
                     div.style.cssText = 'display:flex; align-items:center; width:100%; box-sizing:border-box;';
-                    
+
                     const avatar = makeAvatarEl(p, 'player-avatar', 'width: 32px; height: 32px; font-size: 14px; margin-right: 12px; flex-shrink:0;');
                     div.appendChild(avatar);
-                    
+
                     const nameSpan = document.createElement('span');
                     nameSpan.innerText = p.name;
                     nameSpan.style.flexGrow = '1';
                     div.appendChild(nameSpan);
-                    
-                    if(p.isHost) {
+
+                    if (p.isHost) {
                         const badge = document.createElement('span');
                         badge.className = 'host-badge-mp';
                         badge.innerText = 'HÔTE';
                         div.appendChild(badge);
-                    } else if(isHost) {
+                    } else if (isHost) {
                         // Bouton expulser (croix rouge) — visible uniquement pour l'hôte
                         const kickBtn = document.createElement('button');
                         kickBtn.innerHTML = '✕';
@@ -1623,9 +1790,9 @@
                     }
                     container.appendChild(div);
                 });
-                if(isHost) {
+                if (isHost) {
                     const btn = document.getElementById('btn-start-mp');
-                    if(list.length < 2) btn.classList.add('disabled'); else btn.classList.remove('disabled');
+                    if (list.length < 2) btn.classList.add('disabled'); else btn.classList.remove('disabled');
                     document.getElementById('lobby-actions-host').classList.remove('d-none');
                 } else {
                     document.getElementById('lobby-actions-host').classList.add('d-none');
@@ -1633,18 +1800,18 @@
             },
 
             // --- GAME FLOW SYNC ---
-            handleRoundStart: function() {
+            handleRoundStart: function () {
                 const giver = activePlayers[giverIndex];
-                
+
                 // Mise à jour des éléments de base
                 document.getElementById('giver-round').innerText = getRoundText();
                 document.getElementById('giver-name').innerText = giver.name;
                 document.getElementById('giver-theme').innerText = currentGameTheme;
                 document.getElementById('giver-target').innerText = currentTarget;
 
-                console.log('[MP handleRoundStart] me='+this.me.name+' giver='+giver.name+' isGiver='+(this.me.name === giver.name));
+                console.log('[MP handleRoundStart] me=' + this.me.name + ' giver=' + giver.name + ' isGiver=' + (this.me.name === giver.name));
 
-                if(this.me.name === giver.name) {
+                if (this.me.name === giver.name) {
                     // --- DONNEUR ---
                     document.getElementById('giver-ready-round').innerText = getRoundText();
                     document.getElementById('giver-ready-name').innerText = giver.name;
@@ -1664,31 +1831,98 @@
                     document.getElementById('guess-slider').value = 50;
                     updateSliderValue(50);
                     showScreen('screen-guess');
+
+                    // --- FAILSAFE : si le signal 'start_guessing' ne reçoit pas après 60s, débloquer
+                    if (this._voteUnlockTimeout) clearTimeout(this._voteUnlockTimeout);
+                    this._voteUnlockTimeout = setTimeout(() => {
+                        if (btn.disabled) {
+                            console.warn('[MP] Failsafe: déblocage automatique du bouton de vote');
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.innerHTML = `Valider <span id="guesser-name-btn">${this.me.name}</span>`;
+                            document.getElementById('guesser-name').innerText = giver.name + " a dit son mot (débloqué) !";
+                        }
+                    }, 60000);
                 }
             },
 
-            broadcast: function(data) { this.connections.forEach(c => c.send(data)); },
-            sendData: function(data) { if(this.connections[0]) this.connections[0].send(data); },
-            disconnect: function() { if(this.peer) this.peer.destroy(); location.reload(); },
-            
-            startSettings: function() {
+            broadcast: function (data) { this.connections.forEach(c => c.send(data)); },
+            sendData: function (data) { if (this.connections[0]) this.connections[0].send(data); },
+            disconnect: function () { if (this.peer) this.peer.destroy(); location.reload(); },
+
+            startSettings: function () {
                 this.broadcast({ type: 'start_settings' });
                 // En MP, on masque le choix du nombre de joueurs car il dépend des gens connectés
                 document.getElementById('settings-player-count-wrap').classList.add('d-none');
                 showScreen('screen-settings');
             },
 
-            registerGuess: function(name, val) {
+            registerGuess: function (name, val) {
                 currentGuesses[name] = parseInt(val);
                 const votersCount = activePlayers.length - 1;
-                if(Object.keys(currentGuesses).length >= votersCount) {
+                // Diffuser l'état des votes à tous (qui a voté, qui n'a pas encore voté)
+                this.broadcastVoteStatus();
+                if (Object.keys(currentGuesses).length >= votersCount) {
                     this.broadcastResults();
                 }
             },
 
-            broadcastResults: function() {
+            broadcastVoteStatus: function () {
+                const voters = activePlayers
+                    .filter((p, i) => i !== giverIndex)
+                    .map(p => ({ name: p.name, image: p.image, voted: currentGuesses[p.name] !== undefined }));
+                // Mettre à jour l'hôte
+                this.renderVoterStatus(voters);
+                // Diffuser aux clients
+                this.broadcast({ type: 'vote_status_update', voters });
+            },
+
+            renderVoterStatus: function (voters) {
+                const list = document.getElementById('voter-status-list');
+                const forceBtn = document.getElementById('btn-force-vote');
+                if (!list) return;
+                list.style.display = 'block';
+                list.innerHTML = '';
+                voters.forEach(v => {
+                    const li = document.createElement('li');
+                    li.className = 'voter-status-item' + (v.voted ? ' voted' : '');
+                    const icon = document.createElement('span');
+                    icon.className = 'voter-status-icon';
+                    icon.textContent = v.voted ? '✅' : '⏳';
+                    const avatar = makeAvatarEl(v, 'player-avatar', 'width: 32px; height: 32px; font-size: 13px; flex-shrink:0;');
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = v.name;
+                    nameSpan.style.flexGrow = '1';
+                    li.appendChild(icon);
+                    li.appendChild(avatar);
+                    li.appendChild(nameSpan);
+                    list.appendChild(li);
+                });
+                // Bouton force-vote visible uniquement pour l'hôte si au moins un vote manquant
+                if (forceBtn) {
+                    const hasMissing = voters.some(v => !v.voted);
+                    forceBtn.style.display = (this.mode === 'host' && hasMissing) ? 'inline-block' : 'none';
+                }
+            },
+
+            forceVoteForAbsent: function () {
+                if (!confirm('Forcer 50% pour les joueurs qui n\'ont pas encore voté ?')) return;
+                activePlayers.forEach((p, i) => {
+                    if (i !== giverIndex && !currentGuesses[p.name]) {
+                        currentGuesses[p.name] = 50;
+                    }
+                });
+                this.broadcastResults();
+            },
+
+            broadcastResults: function () {
                 const data = { type: 'show_results', guesses: currentGuesses };
                 this.broadcast(data);
+                // Cacher la liste des votes
+                const list = document.getElementById('voter-status-list');
+                const forceBtn = document.getElementById('btn-force-vote');
+                if (list) { list.style.display = 'none'; list.innerHTML = ''; }
+                if (forceBtn) forceBtn.style.display = 'none';
                 showTurnResults(true);
             }
         };
@@ -1789,7 +2023,7 @@
         }
 
         function goToSetup() {
-            if(MP.isMP && MP.mode === 'host') {
+            if (MP.isMP && MP.mode === 'host') {
                 activePlayers = [{ name: MP.me.name, image: MP.me.image }];
                 MP.connections.forEach(c => activePlayers.push({ name: c.peerName, image: c.peerImage }));
                 targetPlayerCount = activePlayers.length;
@@ -2020,7 +2254,7 @@
             timerDuration = TIMER_VALUES[parseInt(document.getElementById('timer-slider').value)];
 
             // Mélanger l'ordre des donneurs
-            if(MP.isMP && MP.mode === 'host') {
+            if (MP.isMP && MP.mode === 'host') {
                 activePlayers = activePlayers.sort(() => Math.random() - 0.5);
             } else if (!MP.isMP) {
                 activePlayers = activePlayers.sort(() => Math.random() - 0.5);
@@ -2039,7 +2273,7 @@
                 scores[p.name] = 0;
             });
 
-            if(MP.isMP && MP.mode === 'host') {
+            if (MP.isMP && MP.mode === 'host') {
                 MP.broadcast({
                     type: 'sync_game_state',
                     activePlayers: activePlayers,
@@ -2077,14 +2311,14 @@
             const instrGiver = document.getElementById('giver-instruction-text');
             const instrGuesser = document.getElementById('guesser-instruction-text');
             const hintGiver = document.getElementById('giver-mp-hint');
-            if(instrGiver) instrGiver.innerText = "Passez le téléphone à :";
-            if(instrGuesser) instrGuesser.innerText = "Passez le téléphone à :";
-            if(hintGiver) hintGiver.innerText = "Puis valide et passe le téléphone aux autres !";
+            if (instrGiver) instrGiver.innerText = "Passez le téléphone à :";
+            if (instrGuesser) instrGuesser.innerText = "Passez le téléphone à :";
+            if (hintGiver) hintGiver.innerText = "Puis valide et passe le téléphone aux autres !";
 
             // Sécurité côté client MP pour qu'il ne s'execute pas localement
-            if(MP.isMP && MP.mode === 'client') return;
+            if (MP.isMP && MP.mode === 'client') return;
 
-            if(MP.isMP && MP.mode === 'host') {
+            if (MP.isMP && MP.mode === 'host') {
 
                 currentGameTheme = pickTheme();
                 currentTarget = Math.floor(Math.random() * 101);
@@ -2124,7 +2358,7 @@
 
         function revealGiverTarget() {
             // Sécurité : seul le donneur peut révéler la cible
-            if(MP.isMP && document.getElementById('screen-giver-ready').dataset.isGiver !== 'true') return;
+            if (MP.isMP && document.getElementById('screen-giver-ready').dataset.isGiver !== 'true') return;
             document.getElementById('screen-giver-ready').dataset.isGiver = '';
             showScreen('screen-giver');
             startTimer();
@@ -2132,10 +2366,11 @@
 
         function startGuessing() {
             stopTimer();
-            if(MP.isMP) {
+            if (MP.isMP) {
                 // Seul l'hôte (qui est le donneur) broadcaste start_guessing
-                if(MP.mode === 'host') {
+                if (MP.mode === 'host') {
                     MP.broadcast({ type: 'start_guessing' });
+                    MP.broadcastVoteStatus();
                 } else {
                     // L'invité signale à l'hôte
                     MP.sendData({ type: 'start_guessing' });
@@ -2177,9 +2412,9 @@
         function submitGuess() {
             stopTimer(); // Arrêter le chrono avant de traiter
             const guessVal = parseInt(document.getElementById('guess-slider').value);
-            
-            if(MP.isMP) {
-                if(MP.mode === 'host') {
+
+            if (MP.isMP) {
+                if (MP.mode === 'host') {
                     // L'hôte enregistre directement son vote
                     // registerGuess peut déclencher broadcastResults si c'est le dernier vote
                     // Dans ce cas, l'écran de résultats est déjà affiché - ne pas aller sur l'écran d'attente
@@ -2187,10 +2422,12 @@
                     MP.registerGuess(MP.me.name, guessVal);
                     const guessesAfter = Object.keys(currentGuesses).length;
                     const totalVoters = activePlayers.length - 1;
-                    if(guessesAfter < totalVoters) {
+                    if (guessesAfter < totalVoters) {
                         // Pas encore tous les votes : on attend
                         document.getElementById('mp-wait-overlay-msg').innerText = "Vote envoyé !";
                         showScreen('screen-mp-wait-round');
+                        // Déclencher immédiatement la diffusion du statut
+                        MP.broadcastVoteStatus();
                     }
                     // Sinon broadcastResults a déjà affiché les résultats
                 } else {
@@ -2201,7 +2438,7 @@
                 }
                 return;
             }
-            
+
             const currentGuesser = guessQueue.shift();
             currentGuesses[currentGuesser.name] = guessVal;
             nextGuesser();
@@ -2209,9 +2446,9 @@
 
         // --- RÉSULTATS DU TOUR ---
         function showTurnResults(fromSync = false) {
-            if(MP.isMP && MP.mode === 'host' && !fromSync) {
-                 // Géré par MP.broadcastResults
-                 return;
+            if (MP.isMP && MP.mode === 'host' && !fromSync) {
+                // Géré par MP.broadcastResults
+                return;
             }
             document.getElementById('results-theme').innerText = currentGameTheme;
             document.getElementById('results-giver-name').innerText = activePlayers[giverIndex].name;
@@ -2353,12 +2590,12 @@
             showScreen('screen-results');
 
             // En mode MP, seul l'hôte peut passer au tour suivant
-            if(MP.isMP) {
+            if (MP.isMP) {
                 const btn = document.getElementById('btn-next-turn');
                 // Supprimer l'ancien message s'il existe déjà
                 const existingWait = document.getElementById('mp-wait-next');
-                if(existingWait) existingWait.remove();
-                if(MP.mode === 'host') {
+                if (existingWait) existingWait.remove();
+                if (MP.mode === 'host') {
                     btn.style.display = 'block';
                 } else {
                     btn.style.display = 'none';
@@ -2388,7 +2625,7 @@
             console.log("NextTurn: currentRound=" + currentRound + "/" + totalRounds + " giverIndex=" + giverIndex);
             // Supprimer le message d'attente MP s'il existe
             const waitMsg = document.getElementById('mp-wait-next');
-            if(waitMsg) waitMsg.remove();
+            if (waitMsg) waitMsg.remove();
 
             // Mode Survie : fin du jeu s'il reste 1 joueur ou moins
 
@@ -2434,7 +2671,7 @@
 
         // --- CLASSEMENT FINAL ---
         function showFinalScoreboard() {
-            if(MP.isMP && MP.mode === 'host') {
+            if (MP.isMP && MP.mode === 'host') {
                 MP.broadcast({ type: 'show_final_scoreboard', scores: scores });
             }
             document.getElementById('final-round-count').innerText = totalRounds;
